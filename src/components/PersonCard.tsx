@@ -152,7 +152,7 @@ export function PersonCard({
 
   if (p.vacante) {
     return (
-      <div className="relative rounded-2xl border border-dashed border-rose-300 bg-rose-50/50 p-4 dark:border-rose-900 dark:bg-rose-500/5">
+      <div className="relative flex h-full flex-col rounded-2xl border border-dashed border-rose-300 bg-rose-50/50 p-4 dark:border-rose-900 dark:bg-rose-500/5">
         <div className="flex items-center justify-between gap-2">
           <p className="font-semibold text-rose-700 dark:text-rose-300">Cargo vacante</p>
           <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
@@ -190,7 +190,7 @@ export function PersonCard({
   return (
     <>
     <div
-      className={`group relative rounded-2xl border p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${onToggleSeleccionar ? 'pb-10' : ''} ${totalProgramados > 0 ? 'pt-11' : ''} ${
+      className={`group relative flex h-full flex-col rounded-2xl border p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${onToggleSeleccionar ? 'pb-10' : ''} ${totalProgramados > 0 ? 'pt-11' : ''} ${
         vigenciaVencida
           ? 'border-orange-400 bg-orange-50/40 dark:border-orange-500/60 dark:bg-orange-500/5'
           : ausente
@@ -280,7 +280,7 @@ export function PersonCard({
       </div>
 
       {(p.correos.length > 0 || p.anexo) && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
           {p.correos.map((correo) => (
             <CopyChip
               key={correo}
