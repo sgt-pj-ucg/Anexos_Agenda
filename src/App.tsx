@@ -89,6 +89,11 @@ type CasillaInstitucionalEditorState =
   | { mode: 'editar'; casilla: CasillaInstitucional }
   | null
 
+// Los 4 "Centros de Apoyo": secciones propias que, además de Corte e
+// Insolvencia, también deben poder elegirse como destino de un traslado o
+// cargo transitorio (ver corteUnidadSeccion/corteUnidades en App).
+const SECCIONES_CENTROS_APOYO: Persona['seccion'][] = ['cinj', 'ule', 'csmp', 'capj']
+
 export default function App() {
   const { theme, toggle } = useTheme()
   const {
@@ -355,19 +360,37 @@ export default function App() {
 
   const cortePeople = useMemo(() => people.filter((p) => perteneceASeccionCorte(p.seccion)), [people])
 
-  // Para el selector "Trasladar a" del modal de edición: unidades ya
-  // existentes en Corte/Insolvencia (para saber a qué sección pertenece
-  // cada una al reconstruir el traslado) y el mapa por nombre de unidad.
+  // Secciones elegibles como destino de un traslado o cargo transitorio,
+  // además de los tribunales: Corte/Insolvencia (como antes) y los 4
+  // "Centros de Apoyo" (CINJ, ULE, CSMP y CAPJ Zonal), que hasta ahora
+  // quedaban fuera de ambos selectores por no pertenecer a la sección Corte.
+  const destinoNoTribunalPeople = useMemo(
+    () => people.filter((p) => perteneceASeccionCorte(p.seccion) || SECCIONES_CENTROS_APOYO.includes(p.seccion)),
+    [people],
+  )
+
+  // Para los selectores "Trasladar a"/"Nuevo tribunal o unidad": unidades ya
+  // existentes en Corte, Insolvencia y los Centros de Apoyo (para saber a
+  // qué sección pertenece cada una al reconstruir el destino) y el mapa por
+  // nombre de unidad.
   const corteUnidadSeccion = useMemo(() => {
     const map = new Map<string, Persona['seccion']>()
-    for (const p of cortePeople) {
+    for (const p of destinoNoTribunalPeople) {
       if (!map.has(p.unidad)) map.set(p.unidad, p.seccion)
     }
     return map
-  }, [cortePeople])
+  }, [destinoNoTribunalPeople])
 
-  const corteUnidades = useMemo(
-    () => Array.from(corteUnidadSeccion.keys()).sort((a, b) => a.localeCompare(b, 'es')),
+  const unidadesDeSecciones = (secciones: Persona['seccion'][]) =>
+    Array.from(corteUnidadSeccion.entries())
+      .filter(([, s]) => secciones.includes(s))
+      .map(([u]) => u)
+      .sort((a, b) => a.localeCompare(b, 'es'))
+
+  const corteUnidades = useMemo(() => unidadesDeSecciones(['corte']), [corteUnidadSeccion])
+  const insolvenciaUnidades = useMemo(() => unidadesDeSecciones(['insolvencia']), [corteUnidadSeccion])
+  const centrosApoyoUnidades = useMemo(
+    () => unidadesDeSecciones(SECCIONES_CENTROS_APOYO),
     [corteUnidadSeccion],
   )
 
@@ -1001,6 +1024,8 @@ export default function App() {
           initial={modal.mode === 'edit' ? modal.person : undefined}
           tribunales={tribunales}
           corteUnidades={corteUnidades}
+          insolvenciaUnidades={insolvenciaUnidades}
+          centrosApoyoUnidades={centrosApoyoUnidades}
           onCancel={() => setModal(null)}
           onSubmit={handleSubmitModal}
         />
@@ -1011,6 +1036,8 @@ export default function App() {
           persona={cargoTransitorioTarget}
           tribunales={tribunales}
           corteUnidades={corteUnidades}
+          insolvenciaUnidades={insolvenciaUnidades}
+          centrosApoyoUnidades={centrosApoyoUnidades}
           onCancel={() => setCargoTransitorioTarget(null)}
           onSubmit={handleSubmitCargoTransitorio}
         />
