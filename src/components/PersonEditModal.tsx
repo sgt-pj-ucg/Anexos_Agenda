@@ -37,6 +37,8 @@ interface Props {
   initial?: Persona
   tribunales?: FichaTribunal[]
   corteUnidades?: string[]
+  insolvenciaUnidades?: string[]
+  centrosApoyoUnidades?: string[]
   onCancel: () => void
   onSubmit: (values: PersonFormValues) => void
 }
@@ -47,6 +49,8 @@ export function PersonEditModal({
   initial,
   tribunales = [],
   corteUnidades = [],
+  insolvenciaUnidades = [],
+  centrosApoyoUnidades = [],
   onCancel,
   onSubmit,
 }: Props) {
@@ -163,7 +167,11 @@ export function PersonEditModal({
             </span>
           </label>
 
-          {initial && (tribunales.length > 0 || corteUnidades.length > 0) && (
+          {initial &&
+            (tribunales.length > 0 ||
+              corteUnidades.length > 0 ||
+              insolvenciaUnidades.length > 0 ||
+              centrosApoyoUnidades.length > 0) && (
             <Field label="Trasladar a otro tribunal o unidad de la Corte">
               <select
                 value={values.destino}
@@ -174,6 +182,24 @@ export function PersonEditModal({
                 {corteUnidades.length > 0 && (
                   <optgroup label="Corte de Apelaciones">
                     {corteUnidades.map((u) => (
+                      <option key={u} value={`corte:${u}`}>
+                        {u}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {insolvenciaUnidades.length > 0 && (
+                  <optgroup label="Insolvencia y Reemprendimiento">
+                    {insolvenciaUnidades.map((u) => (
+                      <option key={u} value={`corte:${u}`}>
+                        {u}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {centrosApoyoUnidades.length > 0 && (
+                  <optgroup label="Centros de Apoyo">
+                    {centrosApoyoUnidades.map((u) => (
                       <option key={u} value={`corte:${u}`}>
                         {u}
                       </option>

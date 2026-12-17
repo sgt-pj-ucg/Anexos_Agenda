@@ -53,12 +53,16 @@ export function CargoTransitorioModal({
   persona,
   tribunales,
   corteUnidades,
+  insolvenciaUnidades = [],
+  centrosApoyoUnidades = [],
   onCancel,
   onSubmit,
 }: {
   persona: Persona
   tribunales: FichaTribunal[]
   corteUnidades: string[]
+  insolvenciaUnidades?: string[]
+  centrosApoyoUnidades?: string[]
   onCancel: () => void
   onSubmit: (periodos: CargoTransitorioPeriodoForm[]) => void
 }) {
@@ -202,6 +206,24 @@ export function CargoTransitorioModal({
                     {corteUnidades.length > 0 && (
                       <optgroup label="Corte de Apelaciones">
                         {corteUnidades.map((u) => (
+                          <option key={u} value={`corte:${u}`}>
+                            {u}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {insolvenciaUnidades.length > 0 && (
+                      <optgroup label="Insolvencia y Reemprendimiento">
+                        {insolvenciaUnidades.map((u) => (
+                          <option key={u} value={`corte:${u}`}>
+                            {u}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {centrosApoyoUnidades.length > 0 && (
+                      <optgroup label="Centros de Apoyo">
+                        {centrosApoyoUnidades.map((u) => (
                           <option key={u} value={`corte:${u}`}>
                             {u}
                           </option>
